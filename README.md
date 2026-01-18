@@ -21,8 +21,11 @@ dotenv
 
 ⚙️ Setup
 git clone https://github.com/abhishekapoor/mnnit-connect-backend.git
+
 cd mnnit-connect-backend
+
 npm install
+
 npm run dev
 
 
