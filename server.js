@@ -11,7 +11,14 @@ const app = express();
 connectDB();
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+  origin: [
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+    process.env.CORS_ORIGIN || "http://localhost:3001"
+  ],
+  credentials: true
+}));
 app.use(express.json());
 
 // Test route
@@ -23,10 +30,10 @@ app.get("/", (req, res) => {
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/event", require("./routes/eventRoutes"));
 app.use("/api/academic", require("./routes/academicRoutes"));
-// app.use("/api/material", require("./routes/materialRoutes"));
-// app.use("/api/lostfound", require("./routes/lostFoundRoutes"));
-// app.use("/api/club", require("./routes/clubRoutes"));
-// app.use("/api/timetable", require("./routes/timetableRoutes"));
+app.use("/api/material", require("./routes/materialRoutes"));
+app.use("/api/lostfound", require("./routes/lostfoundRoutes"));
+app.use("/api/club", require("./routes/clubRoutes"));
+app.use("/api/timetable", require("./routes/timetableRoutes"));
 
 // Server start
 const PORT = process.env.PORT || 5000;
