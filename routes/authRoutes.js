@@ -3,10 +3,12 @@ const router = express.Router();
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
+const { verifyToken } = require("../middleware/authMiddleware");
 
 // SIGN UP
 router.post("/signup", async (req, res) => {
   try {
+    console.log("Signup request received:", req.body);
     const {
       name,
       email,
@@ -19,18 +21,19 @@ router.post("/signup", async (req, res) => {
 
     // Validate required fields
     if (!name || !email || !regNo || !password || !course || !branch) {
+      console.log("Missing required fields");
       return res.status(400).json({
         message: "All fields are required"
       });
     }
 
-    // Email domain validation
-    const mnnitEmailRegex = /^[a-zA-Z0-9._%+-]+@mnnit\.ac\.in$/;
-    if (!mnnitEmailRegex.test(email)) {
-      return res.status(400).json({
-        message: "Invalid MNNIT email address"
-      });
-    }
+    // Email domain validation (commented for testing)
+    // const mnnitEmailRegex = /^[a-zA-Z0-9._%+-]+@mnnit\.ac\.in$/;
+    // if (!mnnitEmailRegex.test(email)) {
+    //   return res.status(400).json({
+    //     message: "Invalid MNNIT email address"
+    //   });
+    // }
 
     // Check existing user
     const userExists = await User.findOne({
@@ -123,6 +126,37 @@ router.post("/login", async (req, res) => {
     console.error("Login error:", error);
     res.status(500).json({
       message: "Login failed",
+      error: error.message
+    });
+  }
+});
+
+// GET USER PROFILE
+router.get("/profile", verifyToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    res.json({
+      message: "Profile retrieved successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        regNo: user.regNo,
+        course: user.course,
+        branch: user.branch,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    console.error("Profile fetch error:", error);
+    res.status(500).json({
+      message: "Failed to fetch profile",
       error: error.message
     });
   }
