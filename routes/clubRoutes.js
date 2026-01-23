@@ -1,117 +1,43 @@
 const express = require("express");
 const router = express.Router();
-const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
-const Club = require("../models/club");
+const { verifyToken, isAdmin, isClubAdmin } = require("../middleware/authMiddleware");
+const {
+  getClubs,
+  getClubById,
+  createClub,
+  updateClub,
+  deleteClub,
+  joinClub,
+  leaveClub,
+  getClubMembers,
+  getClubAdminDashboard
+} = require("../controllers/clubController");
 
 // Get all clubs
-router.get("/", async (req, res) => {
-  try {
-    const clubs = await Club.find().populate("createdBy", "name email");
-    res.json({ 
-      message: "Clubs fetched successfully",
-      clubs 
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching clubs", error: error.message });
-  }
-});
+router.get("/", getClubs);
 
 // Get single club by ID
-router.get("/:id", async (req, res) => {
-  try {
-    const club = await Club.findById(req.params.id).populate("createdBy", "name email");
-    if (!club) {
-      return res.status(404).json({ message: "Club not found" });
-    }
-    res.json({ 
-      message: "Club fetched successfully",
-      club 
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching club", error: error.message });
-  }
-});
+router.get("/:id", getClubById);
 
-// Create club (protected - admin only)
-router.post("/", verifyToken, isAdmin, async (req, res) => {
-  try {
-    const { name, domain, description, achievements, contactEmail, socialLinks } = req.body;
+// Get club members
+router.get("/:id/members", getClubMembers);
 
-    if (!name || !domain) {
-      return res.status(400).json({ message: "Name and domain are required" });
-    }
+// Get club admin dashboard
+router.get("/:id/admin/dashboard", verifyToken, getClubAdminDashboard);
 
-    const clubExists = await Club.findOne({ name });
-    if (clubExists) {
-      return res.status(400).json({ message: "Club already exists" });
-    }
+// Create club (Admin only)
+router.post("/", verifyToken, isAdmin, createClub);
 
-    const newClub = await Club.create({
-      name,
-      domain,
-      description,
-      achievements,
-      contactEmail,
-      socialLinks,
-      createdBy: req.user.id
-    });
+// Update club (Admin only)
+router.put("/:id", verifyToken, isAdmin, updateClub);
 
-    res.status(201).json({ 
-      message: "Club created successfully",
-      club: newClub 
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Error creating club", error: error.message });
-  }
-});
+// Delete club (Admin only)
+router.delete("/:id", verifyToken, isAdmin, deleteClub);
 
-// Update club (protected - admin only)
-router.put("/:id", verifyToken, isAdmin, async (req, res) => {
-  try {
-    const { name, domain, description, achievements, contactEmail, socialLinks } = req.body;
+// Join club (Student)
+router.post("/:id/join", verifyToken, joinClub);
 
-    const club = await Club.findById(req.params.id);
-    if (!club) {
-      return res.status(404).json({ message: "Club not found" });
-    }
-
-    if (name && name !== club.name) {
-      const exists = await Club.findOne({ name });
-      if (exists) {
-        return res.status(400).json({ message: "Club name already exists" });
-      }
-    }
-
-    const updatedClub = await Club.findByIdAndUpdate(
-      req.params.id,
-      { name, domain, description, achievements, contactEmail, socialLinks },
-      { new: true }
-    );
-
-    res.json({ 
-      message: "Club updated successfully",
-      club: updatedClub 
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Error updating club", error: error.message });
-  }
-});
-
-// Delete club (protected - admin only)
-router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
-  try {
-    const club = await Club.findByIdAndDelete(req.params.id);
-    if (!club) {
-      return res.status(404).json({ message: "Club not found" });
-    }
-
-    res.json({ 
-      message: "Club deleted successfully",
-      club 
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting club", error: error.message });
-  }
-});
+// Leave club (Student)
+router.post("/:id/leave", verifyToken, leaveClub);
 
 module.exports = router;

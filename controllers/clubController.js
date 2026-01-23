@@ -1,34 +1,94 @@
 const Club = require("../models/club");
+const User = require("../models/user");
+const Event = require("../models/event");
 
-// Get all clubs
+// Get all clubs with populated data
 exports.getClubs = async (req, res) => {
   try {
-    const clubs = await Club.find();
-    res.json(clubs);
+    const clubs = await Club.find()
+      .populate("clubAdmin", "name email phoneNumber")
+      .populate("members", "name email regNo")
+      .sort({ createdAt: -1 });
+    
+    res.json({
+      success: true,
+      clubs: clubs,
+      total: clubs.length
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
   }
 };
 
-// Get single club
+// Get single club with all details
 exports.getClubById = async (req, res) => {
   try {
-    const club = await Club.findById(req.params.id);
-    if (!club) return res.status(404).json({ message: "Club not found" });
-    res.json(club);
+    const club = await Club.findById(req.params.id)
+      .populate("clubAdmin", "name email phoneNumber")
+      .populate("members", "name email regNo branch course");
+    
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    // Get club events
+    const events = await Event.find({ club: req.params.id });
+    
+    res.json({
+      success: true,
+      club: club,
+      events: events,
+      memberCount: club.members.length
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
   }
 };
 
-// Create club (Admin)
+// Create club (Admin only)
 exports.createClub = async (req, res) => {
   try {
-    const club = new Club(req.body);
+    const { name, domain, description, clubAdmin, contactEmail, contactPhone } = req.body;
+    
+    if (!name || !domain) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Name and domain are required" 
+      });
+    }
+
+    const club = new Club({
+      name,
+      domain,
+      description,
+      contactEmail,
+      contactPhone,
+      clubAdmin: clubAdmin || req.user.id,
+      createdBy: req.user.id
+    });
+
     await club.save();
-    res.status(201).json({ message: "Club created successfully" });
+    await club.populate("clubAdmin", "name email");
+
+    res.status(201).json({
+      success: true,
+      message: "Club created successfully",
+      club: club
+    });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    res.status(400).json({ 
+      success: false,
+      message: err.message 
+    });
   }
 };
 
@@ -38,20 +98,192 @@ exports.updateClub = async (req, res) => {
     const club = await Club.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true }
-    );
-    res.json(club);
+      { new: true, runValidators: true }
+    ).populate("clubAdmin", "name email");
+
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Club updated successfully",
+      club: club
+    });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    res.status(400).json({ 
+      success: false,
+      message: err.message 
+    });
   }
 };
 
 // Delete club
 exports.deleteClub = async (req, res) => {
   try {
-    await Club.findByIdAndDelete(req.params.id);
-    res.json({ message: "Club deleted successfully" });
+    const club = await Club.findByIdAndDelete(req.params.id);
+    
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    res.json({ 
+      success: true,
+      message: "Club deleted successfully" 
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
+  }
+};
+
+// Join club (Student)
+exports.joinClub = async (req, res) => {
+  try {
+    const club = await Club.findById(req.params.id);
+    const userId = req.user.id;
+
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    if (club.members.includes(userId)) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Already a member of this club" 
+      });
+    }
+
+    club.members.push(userId);
+    await club.save();
+
+    // Add club to user's joinedClubs
+    await User.findByIdAndUpdate(userId, {
+      $push: { joinedClubs: req.params.id }
+    });
+
+    res.json({
+      success: true,
+      message: "Successfully joined club",
+      memberCount: club.members.length
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
+  }
+};
+
+// Leave club (Student)
+exports.leaveClub = async (req, res) => {
+  try {
+    const club = await Club.findById(req.params.id);
+    const userId = req.user.id;
+
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    club.members = club.members.filter(m => m.toString() !== userId);
+    await club.save();
+
+    // Remove club from user's joinedClubs
+    await User.findByIdAndUpdate(userId, {
+      $pull: { joinedClubs: req.params.id }
+    });
+
+    res.json({
+      success: true,
+      message: "Successfully left club",
+      memberCount: club.members.length
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
+  }
+};
+
+// Get club members
+exports.getClubMembers = async (req, res) => {
+  try {
+    const club = await Club.findById(req.params.id)
+      .populate("members", "name email regNo branch course");
+
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    res.json({
+      success: true,
+      members: club.members,
+      totalMembers: club.members.length
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
+  }
+};
+
+// Get club admin dashboard data
+exports.getClubAdminDashboard = async (req, res) => {
+  try {
+    const clubId = req.params.id;
+    const club = await Club.findById(clubId)
+      .populate("clubAdmin", "name email phoneNumber")
+      .populate("members", "name email regNo");
+
+    if (!club) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Club not found" 
+      });
+    }
+
+    if (club.clubAdmin._id.toString() !== req.user.id) {
+      return res.status(403).json({ 
+        success: false,
+        message: "Not authorized" 
+      });
+    }
+
+    const events = await Event.find({ club: clubId }).sort({ eventDate: -1 });
+    
+    res.json({
+      success: true,
+      club: club,
+      events: events,
+      stats: {
+        totalMembers: club.members.length,
+        totalEvents: events.length,
+        upcomingEvents: events.filter(e => new Date(e.eventDate) > new Date()).length
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false,
+      message: err.message 
+    });
   }
 };

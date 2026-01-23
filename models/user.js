@@ -35,6 +35,34 @@ const userSchema = new mongoose.Schema(
     branch: {
       type: String,
       required: true
+    },
+    phoneNumber: {
+      type: String
+    },
+    profileImage: {
+      type: String,
+      default: null
+    },
+    bio: {
+      type: String,
+      default: ""
+    },
+    joinedClubs: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Club"
+      }
+    ],
+    registeredEvents: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Event"
+      }
+    ],
+    status: {
+      type: String,
+      enum: ["ACTIVE", "INACTIVE"],
+      default: "ACTIVE"
     }
   },
   { timestamps: true }
