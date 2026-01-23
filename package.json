@@ -1,7 +1,7 @@
 {
   "name": "mnnit-connect-backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "🚀 MNNIT Connect – Backend",
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
@@ -23,5 +23,14 @@
     "mongoose": "^9.1.3",
     "multer": "^2.0.2",
     "multer-storage-cloudinary": "^4.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhishekapoor/MNNIT-Connect-Backend.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/abhishekapoor/MNNIT-Connect-Backend/issues"
+  },
+  "homepage": "https://github.com/abhishekapoor/MNNIT-Connect-Backend#readme"
 }

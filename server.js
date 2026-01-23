@@ -10,15 +10,16 @@ const app = express();
 // Connect to MongoDB
 connectDB();
 
-// Middlewares
-app.use(cors({
-  origin: [
-    "http://localhost:3001",
-    "http://127.0.0.1:3001",
-    process.env.CORS_ORIGIN || "http://localhost:3001"
-  ],
-  credentials: true
-}));
+// Middlewares - CORS must be first
+const corsOptions = {
+  origin: ["http://localhost:3001", "http://127.0.0.1:3001"],
+  credentials: true,
+  optionsSuccessStatus: 200,
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  allowedHeaders: "Content-Type,Authorization"
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Test route
