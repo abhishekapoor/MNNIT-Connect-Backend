@@ -162,4 +162,93 @@ router.get("/profile", verifyToken, async (req, res) => {
   }
 });
 
+// FORGET PASSWORD
+router.post("/forget-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: "Email is required"
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        message: "User with this email not found"
+      });
+    }
+
+    // Generate a reset token (valid for 1 hour)
+    const resetToken = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    // In a real app, send email with reset link
+    // For now, we'll return the token (in production, send via email)
+    console.log("Reset token for", email, ":", resetToken);
+
+    res.json({
+      message: "Password reset link sent to your email",
+      resetToken: resetToken // In production, don't return this
+    });
+  } catch (error) {
+    console.error("Forget password error:", error);
+    res.status(500).json({
+      message: "Failed to process forget password request",
+      error: error.message
+    });
+  }
+});
+
+// RESET PASSWORD
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { resetToken, newPassword } = req.body;
+
+    if (!resetToken || !newPassword) {
+      return res.status(400).json({
+        message: "Reset token and new password are required"
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters long"
+      });
+    }
+
+    // Verify the reset token
+    const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    // Hash new password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update password
+    user.password = hashedPassword;
+    await user.save();
+
+    res.json({
+      message: "Password reset successfully"
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res.status(400).json({
+      message: "Invalid or expired reset token",
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;
