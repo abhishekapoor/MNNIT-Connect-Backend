@@ -105,7 +105,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    // Generate JWT token
+    // Generate JWT token with user's actual role from database
     const token = jwt.sign(
       { id: user._id, role: user.role, email: user.email },
       process.env.JWT_SECRET,
@@ -119,7 +119,10 @@ router.post("/login", async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        regNo: user.regNo,
+        course: user.course,
+        branch: user.branch
       }
     });
   } catch (error) {
