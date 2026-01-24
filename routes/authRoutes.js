@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
 const { verifyToken } = require("../middleware/authMiddleware");
+const { sendPasswordResetEmail } = require("../utils/emailService");
 
 // SIGN UP
 router.post("/signup", async (req, res) => {
@@ -246,14 +247,23 @@ router.post("/forget-password", async (req, res) => {
       { expiresIn: "1h" }
     );
 
-    // In a real app, send email with reset link
-    // For now, we'll return the token (in production, send via email)
-    console.log("Reset token for", email, ":", resetToken);
-
-    res.json({
-      message: "Password reset link sent to your email",
-      resetToken: resetToken // In production, don't return this
-    });
+    try {
+      // Send email with reset link
+      await sendPasswordResetEmail(email, resetToken);
+      
+      res.json({
+        success: true,
+        message: "Password reset link sent to your email"
+      });
+    } catch (emailError) {
+      console.error("Email sending failed:", emailError.message);
+      // Still return token for testing purposes but log the error
+      res.json({
+        success: true,
+        message: "Password reset request processed. Check email or use the token below for testing.",
+        resetToken: resetToken // For testing when email fails
+      });
+    }
   } catch (error) {
     console.error("Forget password error:", error);
     res.status(500).json({
@@ -282,28 +292,32 @@ router.post("/reset-password", async (req, res) => {
 
     // Verify the reset token
     const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found"
-      });
-    }
 
     // Hash new password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-    // Update password
-    user.password = hashedPassword;
-    await user.save();
+    // Update password using findByIdAndUpdate for consistency
+    const updatedUser = await User.findByIdAndUpdate(
+      decoded.id,
+      { password: hashedPassword },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
 
     res.json({
+      success: true,
       message: "Password reset successfully"
     });
   } catch (error) {
     console.error("Reset password error:", error);
     res.status(400).json({
+      success: false,
       message: "Invalid or expired reset token",
       error: error.message
     });
