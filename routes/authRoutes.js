@@ -154,13 +154,68 @@ router.get("/profile", verifyToken, async (req, res) => {
         regNo: user.regNo,
         course: user.course,
         branch: user.branch,
-        role: user.role
+        role: user.role,
+        phoneNumber: user.phoneNumber,
+        profileImage: user.profileImage,
+        bio: user.bio
       }
     });
   } catch (error) {
     console.error("Profile fetch error:", error);
     res.status(500).json({
       message: "Failed to fetch profile",
+      error: error.message
+    });
+  }
+});
+
+// UPDATE USER PROFILE
+router.put("/profile", verifyToken, async (req, res) => {
+  try {
+    const { name, phone, bio, profileImage } = req.body;
+
+    // Build update object with only provided fields
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (phone) updateData.phoneNumber = phone;
+    if (bio) updateData.bio = bio;
+    if (profileImage) updateData.profileImage = profileImage;
+
+    // Use findByIdAndUpdate with new: true to return updated document
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      updateData,
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Profile updated successfully",
+      user: {
+        id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        regNo: updatedUser.regNo,
+        course: updatedUser.course,
+        branch: updatedUser.branch,
+        role: updatedUser.role,
+        phoneNumber: updatedUser.phoneNumber,
+        profileImage: updatedUser.profileImage,
+        bio: updatedUser.bio
+      }
+    });
+  } catch (error) {
+    console.error("Profile update error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
       error: error.message
     });
   }
