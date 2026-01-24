@@ -21,28 +21,25 @@ router.post("/signup", async (req, res) => {
 
     // Validate required fields
     if (!name || !email || !regNo || !password || !course || !branch) {
-      console.log("Missing required fields");
+      console.log("Missing required fields:", { name, email, regNo, password, course, branch });
       return res.status(400).json({
+        success: false,
         message: "All fields are required"
       });
     }
 
-    // Email domain validation (commented for testing)
-    // const mnnitEmailRegex = /^[a-zA-Z0-9._%+-]+@mnnit\.ac\.in$/;
-    // if (!mnnitEmailRegex.test(email)) {
-    //   return res.status(400).json({
-    //     message: "Invalid MNNIT email address"
-    //   });
-    // }
-
     // Check existing user
     const userExists = await User.findOne({
-      $or: [{ email }, { regNo }]
+      $or: [{ email: email.toLowerCase() }, { regNo }]
     });
 
     if (userExists) {
+      console.log("User already exists:", { email, regNo });
       return res.status(400).json({
-        message: "User with this email or registration number already exists"
+        success: false,
+        message: userExists.email === email.toLowerCase() 
+          ? "Email already registered" 
+          : "Registration number already exists"
       });
     }
 
@@ -52,16 +49,19 @@ router.post("/signup", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = await User.create({
-      name,
-      email,
-      regNo,
+      name: name.trim(),
+      email: email.toLowerCase().trim(),
+      regNo: regNo.trim(),
       password: hashedPassword,
-      role: role || "STUDENT",
-      course,
-      branch
+      role: role && ["STUDENT", "CLUB_ADMIN", "ADMIN"].includes(role) ? role : "STUDENT",
+      course: course.trim(),
+      branch: branch.trim()
     });
 
+    console.log("User created successfully:", newUser._id);
+
     res.status(201).json({
+      success: true,
       message: "User registered successfully",
       user: {
         id: newUser._id,
@@ -71,9 +71,10 @@ router.post("/signup", async (req, res) => {
       }
     });
   } catch (error) {
-    console.error("Signup error:", error);
+    console.error("Signup error:", error.message, error.stack);
     res.status(500).json({
-      message: "Signup failed",
+      success: false,
+      message: error.message || "Signup failed",
       error: error.message
     });
   }

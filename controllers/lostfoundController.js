@@ -62,7 +62,7 @@ exports.getItemById = async (req, res) => {
 // CREATE item
 exports.createItem = async (req, res) => {
   try {
-    const { item, description, location, status, contact } = req.body;
+    const { item, description, location, status, contact, imageUrl } = req.body;
 
     if (!item || !status || !location) {
       return res.status(400).json({ 
@@ -77,11 +77,12 @@ exports.createItem = async (req, res) => {
       location,
       status: status.toUpperCase(),
       contact: contact || req.user.email,
+      imageUrl: imageUrl || null,
       postedBy: req.user.id
     });
 
     await lostItem.save();
-    await lostItem.populate("postedBy", "name email phoneNumber");
+    await lostItem.populate("postedBy", "name email phoneNumber regNo");
 
     res.status(201).json({
       success: true,
@@ -89,6 +90,7 @@ exports.createItem = async (req, res) => {
       item: lostItem
     });
   } catch (err) {
+    console.error("Error creating lost item:", err);
     res.status(400).json({ 
       success: false,
       message: err.message 

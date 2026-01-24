@@ -92,53 +92,181 @@ const seedData = async () => {
     // Create clubs
     const clubs = await Club.insertMany([
       {
-        name: "Tech Innovation Club",
+        name: "Application Club",
         domain: "TECHNICAL",
-        description: "A club dedicated to cutting-edge technology and innovation",
-        achievements: "Won multiple hackathons and coding competitions",
-        contactEmail: "tech.club@mnnit.ac.in",
-        contactPhone: "9876543220",
-        clubAdmin: users[2]._id, // Amit Patel
-        members: [users[0]._id, users[1]._id, users[2]._id],
-        createdBy: users[3]._id, // Vikram Sharma (Admin),
-        location: "Building A, Lab 101",
+        description: "Application Club focuses on app and software development, encouraging students to build real-world applications using modern technologies. The club promotes hands-on learning through projects, workshops, and collaborative development.",
+        achievements: "Multiple successful app launches, workshops completed",
+        contactEmail: "appclub@mnnit.ac.in",
+        contactPhone: "9876543210",
+        clubAdmin: users[1]._id,
+        members: [users[0]._id],
+        createdBy: users[1]._id,
+        location: "CS Lab, MNNIT",
         status: "ACTIVE",
         socialLinks: {
-          instagram: "tech_innovation_club",
-          linkedin: "tech-innovation-mnnit",
-          facebook: "techclub.mnnit"
+          linkedin: "https://www.linkedin.com/company/application-club-mnnit/",
+          instagram: "https://www.instagram.com/ac.mnnit/"
         }
       },
       {
-        name: "Cultural Club",
-        domain: "CULTURAL",
-        description: "Celebrating arts, music, dance and cultural events",
-        achievements: "Organized annual cultural fest with 500+ participants",
-        contactEmail: "cultural.club@mnnit.ac.in",
-        contactPhone: "9876543221",
-        clubAdmin: users[4]._id, // Rahul Verma
-        members: [users[1]._id, users[4]._id],
-        createdBy: users[3]._id,
-        location: "Auditorium, Building B",
-        status: "ACTIVE",
-        socialLinks: {
-          instagram: "cultural_club_mnnit",
-          facebook: "culturalclub.mnnit"
-        }
-      },
-      {
-        name: "Sports Club",
-        domain: "SPORTS",
-        description: "Promoting sports and physical fitness among students",
-        achievements: "Won inter-college volleyball championship",
-        contactEmail: "sports.club@mnnit.ac.in",
-        contactPhone: "9876543222",
+        name: "Computer Coding Club",
+        domain: "TECHNICAL",
+        description: "The Computer Coding Club aims to enhance students' skills in Computer Science and Engineering through regular classes, coding contests, and technical events. It fosters a strong competitive programming and development culture.",
+        achievements: "Winners in multiple coding contests, National level participation",
+        contactEmail: "coding@mnnit.ac.in",
+        contactPhone: "9876543211",
+        clubAdmin: users[3]._id,
         members: [users[0]._id, users[2]._id],
         createdBy: users[3]._id,
-        location: "Sports Complex, Ground",
+        location: "Computer Lab, MNNIT",
         status: "ACTIVE",
         socialLinks: {
-          instagram: "sports_club_mnnit"
+          linkedin: "https://www.linkedin.com/company/computer-coding-club-mnnit/about/",
+          instagram: "https://www.instagram.com/cc.club.mnnit/"
+        }
+      },
+      {
+        name: "Alchemy – Dramatics Society",
+        domain: "CULTURAL",
+        description: "Alchemy is the official theatre and dramatics club of MNNIT Allahabad, known for impactful stage plays and street plays. It offers opportunities in acting, scriptwriting, direction, stage management, lighting, sound, costume, makeup, and event coordination.",
+        achievements: "Performed at Culrav and Swagat, National competition participants",
+        contactEmail: "alchemy@mnnit.ac.in",
+        contactPhone: "9876543212",
+        clubAdmin: users[2]._id,
+        members: [users[1]._id],
+        createdBy: users[2]._id,
+        location: "Auditorium, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/alchemy.mnnit/"
+        }
+      },
+      {
+        name: "Media House MNNIT (MHM)",
+        domain: "CULTURAL",
+        description: "MHM is the official media and publicity body of MNNIT Allahabad. It covers all major academic, cultural, and technical events. Members work in photography, videography, video editing, graphic design, content writing, and social media management.",
+        achievements: "Covered 50+ events, Professional content creation",
+        contactEmail: "media@mnnit.ac.in",
+        contactPhone: "9876543213",
+        clubAdmin: users[1]._id,
+        members: [users[0]._id, users[2]._id],
+        createdBy: users[1]._id,
+        location: "Media Lab, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/mhm_mnnit/"
+        }
+      },
+      {
+        name: "Gnosis – Quiz Club",
+        domain: "CULTURAL",
+        description: "Gnosis is the official quiz club of MNNIT Allahabad operating under SAC. The club organizes quizzes across a wide range of topics. Its flagship event Gnosiomania attracts participants from across India.",
+        achievements: "National quiz participation, Tata Crucible, SBI Numero Yono Quiz",
+        contactEmail: "gnosis@mnnit.ac.in",
+        contactPhone: "9876543214",
+        clubAdmin: users[3]._id,
+        members: [users[1]._id],
+        createdBy: users[3]._id,
+        location: "Conference Room, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/gnosis_mnnit/"
+        }
+      },
+      {
+        name: "Literary Club",
+        domain: "CULTURAL",
+        description: "The Literary Club is a creative space for students passionate about language, literature, and communication. The club encourages expression through debates, discussions, poetry, creative writing, storytelling, and public speaking.",
+        achievements: "Multiple published works, Debate competition winners",
+        contactEmail: "literary@mnnit.ac.in",
+        contactPhone: "9876543215",
+        clubAdmin: users[2]._id,
+        members: [users[0]._id],
+        createdBy: users[2]._id,
+        location: "Library, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/litclub_mnnit/"
+        }
+      },
+      {
+        name: "Dance Club",
+        domain: "CULTURAL",
+        description: "The Dance Club is a vibrant community where students explore dance, rhythm, and performance. It conducts regular practice sessions and performs at major events. Dance styles include Western, Indian folk, classical, freestyle, and fusion.",
+        achievements: "Performance at Culrav, SWAGAT, Multiple cultural nights",
+        contactEmail: "dance@mnnit.ac.in",
+        contactPhone: "9876543216",
+        clubAdmin: users[3]._id,
+        members: [users[1]._id, users[2]._id],
+        createdBy: users[3]._id,
+        location: "Dance Studio, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/danceclubmnnit/"
+        }
+      },
+      {
+        name: "Green Club",
+        domain: "TECHNICAL",
+        description: "The Green Club is a student-led environmental club dedicated to sustainability and eco-friendly practices on campus. Activities include tree plantation drives, cleanliness campaigns, waste management initiatives, and awareness programs on climate change.",
+        achievements: "100+ trees planted, Multiple awareness campaigns",
+        contactEmail: "green@mnnit.ac.in",
+        contactPhone: "9876543217",
+        clubAdmin: users[1]._id,
+        members: [users[0]._id, users[2]._id],
+        createdBy: users[1]._id,
+        location: "Campus Grounds, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/greenclub_mnnit/"
+        }
+      },
+      {
+        name: "Robotics Club",
+        domain: "TECHNICAL",
+        description: "The Robotics Club is a technical student group focused on designing, building, and programming robots and automated systems. Open to all branches, the club emphasizes hands-on learning using Arduino, Raspberry Pi, sensors, control systems, and basic AI.",
+        achievements: "National-level competition participants, Multiple robot projects",
+        contactEmail: "robotics@mnnit.ac.in",
+        contactPhone: "9876543218",
+        clubAdmin: users[3]._id,
+        members: [users[0]._id, users[1]._id],
+        createdBy: users[3]._id,
+        location: "Electronics Lab, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/roboticsclubmanit/"
+        }
+      },
+      {
+        name: "Athletic Club",
+        domain: "SPORTS",
+        description: "The Athletic Club promotes fitness, discipline, and sportsmanship through regular training sessions and competitions in events such as running, jumping, and field sports. The club represents MNNIT in inter-NIT and national athletic meets.",
+        achievements: "Inter-NIT championship winners, Multiple athletic event victories",
+        contactEmail: "athletics@mnnit.ac.in",
+        contactPhone: "9876543219",
+        clubAdmin: users[2]._id,
+        members: [users[0]._id, users[1]._id],
+        createdBy: users[2]._id,
+        location: "Sports Ground, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/mnnit_athletics/"
+        }
+      },
+      {
+        name: "Lifting Club",
+        domain: "SPORTS",
+        description: "The Lifting Club focuses on strength training, weightlifting, and powerlifting. It promotes a safe and disciplined gym culture while teaching proper lifting techniques. The club helps students improve strength, consistency, and confidence.",
+        achievements: "Weightlifting competition participants, Safe training culture established",
+        contactEmail: "lifting@mnnit.ac.in",
+        contactPhone: "9876543220",
+        clubAdmin: users[1]._id,
+        members: [users[0]._id, users[2]._id],
+        createdBy: users[1]._id,
+        location: "Gym, MNNIT",
+        status: "ACTIVE",
+        socialLinks: {
+          instagram: "https://www.instagram.com/lifting_club_of_mnnit/"
         }
       }
     ]);
