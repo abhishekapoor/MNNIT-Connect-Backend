@@ -3,8 +3,13 @@ const router = express.Router();
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
+<<<<<<< HEAD
 const Club = require("../models/club");
 const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
+=======
+const { verifyToken } = require("../middleware/authMiddleware");
+const { sendPasswordResetEmail } = require("../utils/emailService");
+>>>>>>> MNNIT-Connect-Backend/main
 
 // SIGN UP (Public signup is restricted to STUDENT role)
 router.post("/signup", async (req, res) => {
@@ -167,10 +172,15 @@ router.get("/profile", verifyToken, async (req, res) => {
         branch: user.branch,
         role: user.role,
         phoneNumber: user.phoneNumber,
+<<<<<<< HEAD
         bio: user.bio,
         profileImage: user.profileImage,
         joinedClubs: user.joinedClubs,
         registeredEvents: user.registeredEvents
+=======
+        profileImage: user.profileImage,
+        bio: user.bio
+>>>>>>> MNNIT-Connect-Backend/main
       }
     });
   } catch (error) {
@@ -182,6 +192,7 @@ router.get("/profile", verifyToken, async (req, res) => {
   }
 });
 
+<<<<<<< HEAD
 // UPDATE USER PROFILE (supports both PUT /profile and PUT /profile/update)
 const handleProfileUpdate = async (req, res) => {
   try {
@@ -201,12 +212,41 @@ const handleProfileUpdate = async (req, res) => {
 
     if (!updatedUser) {
       return res.status(404).json({ message: "User not found" });
+=======
+// UPDATE USER PROFILE
+router.put("/profile", verifyToken, async (req, res) => {
+  try {
+    const { name, phone, bio, profileImage } = req.body;
+
+    // Build update object with only provided fields
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (phone) updateData.phoneNumber = phone;
+    if (bio) updateData.bio = bio;
+    if (profileImage) updateData.profileImage = profileImage;
+
+    // Use findByIdAndUpdate with new: true to return updated document
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      updateData,
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+>>>>>>> MNNIT-Connect-Backend/main
     }
 
     res.json({
       success: true,
       message: "Profile updated successfully",
+<<<<<<< HEAD
       name: updatedUser.name,
+=======
+>>>>>>> MNNIT-Connect-Backend/main
       user: {
         id: updatedUser._id,
         name: updatedUser.name,
@@ -216,12 +256,18 @@ const handleProfileUpdate = async (req, res) => {
         branch: updatedUser.branch,
         role: updatedUser.role,
         phoneNumber: updatedUser.phoneNumber,
+<<<<<<< HEAD
         bio: updatedUser.bio,
         profileImage: updatedUser.profileImage
+=======
+        profileImage: updatedUser.profileImage,
+        bio: updatedUser.bio
+>>>>>>> MNNIT-Connect-Backend/main
       }
     });
   } catch (error) {
     console.error("Profile update error:", error);
+<<<<<<< HEAD
     const message = error.code === 11000
       ? "Registration number already exists"
       : (error.message || "Failed to update profile");
@@ -248,6 +294,11 @@ router.get("/users", verifyToken, isAdmin, async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch users",
+=======
+    res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
+>>>>>>> MNNIT-Connect-Backend/main
       error: error.message
     });
   }
@@ -274,10 +325,37 @@ router.post("/forget-password", async (req, res) => {
       );
     }
 
+<<<<<<< HEAD
     // Always return a generic response to prevent account enumeration and token leakage.
     res.json({
       message: "If an account with that email exists, password reset instructions have been sent."
     });
+=======
+    // Generate a reset token (valid for 1 hour)
+    const resetToken = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    try {
+      // Send email with reset link
+      await sendPasswordResetEmail(email, resetToken);
+      
+      res.json({
+        success: true,
+        message: "Password reset link sent to your email"
+      });
+    } catch (emailError) {
+      console.error("Email sending failed:", emailError.message);
+      // Still return token for testing purposes but log the error
+      res.json({
+        success: true,
+        message: "Password reset request processed. Check email or use the token below for testing.",
+        resetToken: resetToken // For testing when email fails
+      });
+    }
+>>>>>>> MNNIT-Connect-Backend/main
   } catch (error) {
     console.error("Forget password error:", error);
     res.status(500).json({
@@ -306,6 +384,7 @@ router.post("/reset-password", async (req, res) => {
 
     // Verify the reset token
     const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+<<<<<<< HEAD
     if (decoded.purpose && decoded.purpose !== "password_reset") {
       return res.status(400).json({ message: "Invalid reset token" });
     }
@@ -316,21 +395,34 @@ router.post("/reset-password", async (req, res) => {
         message: "User not found"
       });
     }
+=======
+>>>>>>> MNNIT-Connect-Backend/main
 
     // Hash new password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-    // Update password
-    user.password = hashedPassword;
-    await user.save();
+    // Update password using findByIdAndUpdate for consistency
+    const updatedUser = await User.findByIdAndUpdate(
+      decoded.id,
+      { password: hashedPassword },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
 
     res.json({
+      success: true,
       message: "Password reset successfully"
     });
   } catch (error) {
     console.error("Reset password error:", error);
     res.status(400).json({
+      success: false,
       message: "Invalid or expired reset token",
       error: error.message
     });
