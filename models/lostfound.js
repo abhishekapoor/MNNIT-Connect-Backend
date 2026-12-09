@@ -6,7 +6,7 @@ const lostFoundSchema = new mongoose.Schema({
   location: String,
   status: {
     type: String,
-    enum: ["LOST", "FOUND"]
+    enum: ["LOST", "FOUND", "CLAIMED"]
   },
   imageUrl: String,
   contact: String,

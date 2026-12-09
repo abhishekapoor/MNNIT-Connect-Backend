@@ -3,8 +3,13 @@ const router = express.Router();
 
 const {
   getEvents,
+  getEventById,
   addEvent,
-  deleteEvent
+  updateEvent,
+  deleteEvent,
+  registerEvent,
+  unregisterEvent,
+  getUpcomingEvents
 } = require("../controllers/eventController");
 
 const {
@@ -13,11 +18,18 @@ const {
   isClubAdmin
 } = require("../middleware/authMiddleware");
 
-// Public
+// Public routes
 router.get("/", getEvents);
+router.get("/upcoming", getUpcomingEvents);
+router.get("/:id", getEventById);
 
-// Protected
+// Protected routes
 router.post("/", verifyToken, isClubAdmin, addEvent);
-router.delete("/:id", verifyToken, isAdmin, deleteEvent);
+router.put("/:id", verifyToken, isClubAdmin, updateEvent);
+router.delete("/:id", verifyToken, isClubAdmin, deleteEvent);
+
+// Event registration (Student)
+router.post("/:id/register", verifyToken, registerEvent);
+router.post("/:id/unregister", verifyToken, unregisterEvent);
 
 module.exports = router;

@@ -3,11 +3,12 @@ const mongoose = require("mongoose");
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("✅ MongoDB Connected successfully");
+
+    console.log("MongoDB connected successfully");
+
   } catch (error) {
-    console.error("❌ MongoDB Connection Error:", error.message);
-    console.log("⚠️  Retrying connection in 5 seconds...");
-    setTimeout(connectDB, 5000);
+    console.error("MongoDB connection failed:", error.message);
+    throw error;
   }
 };
 

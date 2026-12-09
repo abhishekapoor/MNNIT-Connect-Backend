@@ -1,23 +1,31 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middleware/authMiddleware");
+const {
+  getItems,
+  getItemById,
+  createItem,
+  updateItem,
+  deleteItem,
+  markClaimed
+} = require("../controllers/lostfoundController");
 
 // Get all lost & found items
-router.get("/", async (req, res) => {
-  try {
-    res.json({ message: "Get all lost & found items", items: [] });
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching items", error: error.message });
-  }
-});
+router.get("/", getItems);
+
+// Get single item
+router.get("/:id", getItemById);
 
 // Create lost & found item (protected)
-router.post("/", verifyToken, async (req, res) => {
-  try {
-    res.status(201).json({ message: "Item posted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Error posting item", error: error.message });
-  }
-});
+router.post("/", verifyToken, createItem);
+
+// Update item (protected)
+router.put("/:id", verifyToken, updateItem);
+
+// Delete item (protected)
+router.delete("/:id", verifyToken, deleteItem);
+
+// Mark as claimed
+router.post("/:id/claimed", verifyToken, markClaimed);
 
 module.exports = router;

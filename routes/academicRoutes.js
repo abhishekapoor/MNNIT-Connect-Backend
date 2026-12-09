@@ -1,19 +1,22 @@
 const express = require("express");
 const router = express.Router();
-
-// Calendar + Timetable
-router.get("/calendar", (req, res) => {
-  res.json([
-    { title: "Mid Semester Exam", date: "2026-03-15" }
-  ]);
-});
-
 const Timetable = require("../models/timetable");
+const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
+const {
+  getCalendar,
+  addCalendar,
+  deleteCalendar
+} = require("../controllers/academicController");
+
+// Calendar routes
+router.get("/calendar", getCalendar);
+router.post("/calendar", verifyToken, isAdmin, addCalendar);
+router.delete("/calendar/:id", verifyToken, isAdmin, deleteCalendar);
 
 // ===============================
 // CREATE TIMETABLE ENTRY (ADMIN)
 // ===============================
-router.post("/timetable", async (req, res) => {
+router.post("/timetable", verifyToken, isAdmin, async (req, res) => {
   try {
     const {
       branch,
@@ -98,7 +101,7 @@ router.get("/", async (req, res) => {
 // ===============================
 // UPDATE TIMETABLE (ADMIN)
 // ===============================
-router.put("/:id", async (req, res) => {
+router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     const updated = await Timetable.findByIdAndUpdate(
       req.params.id,
@@ -131,7 +134,7 @@ router.put("/:id", async (req, res) => {
 // ===============================
 // DELETE TIMETABLE (ADMIN)
 // ===============================
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     const deleted = await Timetable.findByIdAndDelete(req.params.id);
 

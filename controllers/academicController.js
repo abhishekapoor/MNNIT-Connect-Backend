@@ -13,8 +13,17 @@ exports.getCalendar = async (req, res) => {
 // ADD calendar entry (Admin)
 exports.addCalendar = async (req, res) => {
   try {
-    await Calendar.create(req.body);
-    res.status(201).json({ message: "Calendar entry added" });
+    const { title, type, date, description } = req.body;
+    if (!title || !type || !date) {
+      return res.status(400).json({ message: "Title, type, and date are required" });
+    }
+    const entry = await Calendar.create({
+      title: String(title).trim(),
+      type: String(type).toUpperCase().trim(),
+      date,
+      description: description ? String(description).trim() : undefined
+    });
+    res.status(201).json({ message: "Calendar entry added", data: entry });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
@@ -23,7 +32,10 @@ exports.addCalendar = async (req, res) => {
 // DELETE calendar entry (Admin)
 exports.deleteCalendar = async (req, res) => {
   try {
-    await Calendar.findByIdAndDelete(req.params.id);
+    const deleted = await Calendar.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Calendar entry not found" });
+    }
     res.json({ message: "Calendar entry deleted" });
   } catch (err) {
     res.status(500).json({ message: err.message });
