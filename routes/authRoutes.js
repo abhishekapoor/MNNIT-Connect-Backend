@@ -3,13 +3,8 @@ const router = express.Router();
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
-<<<<<<< HEAD
-const Club = require("../models/club");
-const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
-=======
 const { verifyToken } = require("../middleware/authMiddleware");
 const { sendPasswordResetEmail } = require("../utils/emailService");
->>>>>>> MNNIT-Connect-Backend/main
 
 // SIGN UP (Public signup is restricted to STUDENT role)
 router.post("/signup", async (req, res) => {
@@ -172,15 +167,8 @@ router.get("/profile", verifyToken, async (req, res) => {
         branch: user.branch,
         role: user.role,
         phoneNumber: user.phoneNumber,
-<<<<<<< HEAD
-        bio: user.bio,
-        profileImage: user.profileImage,
-        joinedClubs: user.joinedClubs,
-        registeredEvents: user.registeredEvents
-=======
         profileImage: user.profileImage,
         bio: user.bio
->>>>>>> MNNIT-Connect-Backend/main
       }
     });
   } catch (error) {
@@ -192,27 +180,6 @@ router.get("/profile", verifyToken, async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
-// UPDATE USER PROFILE (supports both PUT /profile and PUT /profile/update)
-const handleProfileUpdate = async (req, res) => {
-  try {
-    const allowedFields = ["name", "regNo", "course", "branch", "phoneNumber", "bio", "profileImage"];
-    const updates = {};
-    for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
-        updates[field] = typeof req.body[field] === "string" ? req.body[field].trim() : req.body[field];
-      }
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user.id,
-      updates,
-      { new: true, runValidators: true }
-    ).select("-password");
-
-    if (!updatedUser) {
-      return res.status(404).json({ message: "User not found" });
-=======
 // UPDATE USER PROFILE
 router.put("/profile", verifyToken, async (req, res) => {
   try {
@@ -237,16 +204,11 @@ router.put("/profile", verifyToken, async (req, res) => {
         success: false,
         message: "User not found"
       });
->>>>>>> MNNIT-Connect-Backend/main
     }
 
     res.json({
       success: true,
       message: "Profile updated successfully",
-<<<<<<< HEAD
-      name: updatedUser.name,
-=======
->>>>>>> MNNIT-Connect-Backend/main
       user: {
         id: updatedUser._id,
         name: updatedUser.name,
@@ -256,49 +218,15 @@ router.put("/profile", verifyToken, async (req, res) => {
         branch: updatedUser.branch,
         role: updatedUser.role,
         phoneNumber: updatedUser.phoneNumber,
-<<<<<<< HEAD
-        bio: updatedUser.bio,
-        profileImage: updatedUser.profileImage
-=======
         profileImage: updatedUser.profileImage,
         bio: updatedUser.bio
->>>>>>> MNNIT-Connect-Backend/main
       }
     });
   } catch (error) {
     console.error("Profile update error:", error);
-<<<<<<< HEAD
-    const message = error.code === 11000
-      ? "Registration number already exists"
-      : (error.message || "Failed to update profile");
-    res.status(400).json({
-      message,
-      error: error.message
-    });
-  }
-};
-
-router.put("/profile", verifyToken, handleProfileUpdate);
-router.put("/profile/update", verifyToken, handleProfileUpdate);
-
-// GET ALL USERS (Admin only)
-router.get("/users", verifyToken, isAdmin, async (req, res) => {
-  try {
-    const users = await User.find().select("-password").sort({ createdAt: -1 });
-    res.json({
-      success: true,
-      users,
-      total: users.length
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch users",
-=======
     res.status(500).json({
       success: false,
       message: "Failed to update profile",
->>>>>>> MNNIT-Connect-Backend/main
       error: error.message
     });
   }
@@ -325,12 +253,6 @@ router.post("/forget-password", async (req, res) => {
       );
     }
 
-<<<<<<< HEAD
-    // Always return a generic response to prevent account enumeration and token leakage.
-    res.json({
-      message: "If an account with that email exists, password reset instructions have been sent."
-    });
-=======
     // Generate a reset token (valid for 1 hour)
     const resetToken = jwt.sign(
       { id: user._id, email: user.email },
@@ -355,7 +277,6 @@ router.post("/forget-password", async (req, res) => {
         resetToken: resetToken // For testing when email fails
       });
     }
->>>>>>> MNNIT-Connect-Backend/main
   } catch (error) {
     console.error("Forget password error:", error);
     res.status(500).json({
@@ -384,19 +305,6 @@ router.post("/reset-password", async (req, res) => {
 
     // Verify the reset token
     const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
-<<<<<<< HEAD
-    if (decoded.purpose && decoded.purpose !== "password_reset") {
-      return res.status(400).json({ message: "Invalid reset token" });
-    }
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found"
-      });
-    }
-=======
->>>>>>> MNNIT-Connect-Backend/main
 
     // Hash new password
     const salt = await bcrypt.genSalt(10);
