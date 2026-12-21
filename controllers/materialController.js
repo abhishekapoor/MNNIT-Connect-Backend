@@ -1,209 +1,59 @@
-const StudyMaterial = require("../models/material");
+const SemesterResource = require("../models/semesterResource");
+const User = require("../models/user");
 
-// GET all materials
-exports.getMaterials = async (req, res) => {
+// ADMIN: Create or update the Drive link for a specific Course + Branch + Semester
+// POST /api/admin/semester-resource
+exports.upsertSemesterResource = async (req, res) => {
   try {
-    const { category, subject, search, branch, semester } = req.query;
-    let query = {};
+    const { course, branch, semester, driveLink, description } = req.body;
 
-    if (category) {
-      query.type = category.toUpperCase();
+    if (!course || !branch || !semester || !driveLink) {
+      return res.status(400).json({ message: "Course, branch, semester, and Drive link are required." });
     }
 
-    if (subject) {
-      query.subject = subject;
-    }
+    const resource = await SemesterResource.findOneAndUpdate(
+      { course, branch, semester: Number(semester) },
+      {
+        $set: {
+          driveLink: driveLink.trim(),
+          description: description?.trim() || "Complete Semester Notes, PYQs & Syllabus",
+          updatedBy: req.user.id,
+        },
+      },
+      { new: true, upsert: true, runValidators: true }
+    );
 
-    if (branch) {
-      query.branch = branch;
-    }
-
-    if (semester) {
-      query.semester = Number(semester);
-    }
-
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { subject: { $regex: search, $options: "i" } }
-      ];
-    }
-
-    const materials = await StudyMaterial.find(query)
-      .populate("uploadedBy", "name email")
-      .sort({ createdAt: -1 });
-
-    res.json({
-      success: true,
-      materials: materials,
-      total: materials.length
-    });
+    res.json({ message: "Semester study material link saved!", resource });
   } catch (err) {
-    console.error("Error fetching materials:", err);
-    res.status(500).json({
-      success: false,
-      message: "Error fetching materials",
-      error: err.message
-    });
+    res.status(400).json({ message: err.message });
   }
 };
 
-// GET single material
-exports.getMaterialById = async (req, res) => {
+// ADMIN: View all configured semester links
+// GET /api/admin/semester-resources
+exports.getAllSemesterResources = async (req, res) => {
   try {
-    const material = await StudyMaterial.findById(req.params.id)
-      .populate("uploadedBy", "name email");
-
-    if (!material) {
-      return res.status(404).json({
-        success: false,
-        message: "Material not found"
-      });
-    }
-
-    res.json({
-      success: true,
-      material: material
-    });
+    const resources = await SemesterResource.find().sort({ course: 1, branch: 1, semester: 1 });
+    res.json({ resources });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: "Error fetching material"
-    });
+    res.status(500).json({ message: err.message });
   }
 };
 
-// CREATE material
-exports.addMaterial = async (req, res) => {
+// STUDENT: Get the single Drive link matching their own Course + Branch + Semester
+// GET /api/student/study-material
+exports.getMySemesterResource = async (req, res) => {
   try {
-    const { title, subject, type, fileUrl, branch, semester } = req.body;
-    const resolvedFileUrl = req.file
-      ? `/uploads/materials/${req.file.filename}`
-      : fileUrl;
+    const user = await User.findById(req.user.id);
 
-    if (!title || !subject || !resolvedFileUrl || !type) {
-      return res.status(400).json({
-        success: false,
-        message: "Title, subject, type, and file or link are required"
-      });
-    }
-
-    const normalizedType = type.toUpperCase();
-    if (!["NOTES", "PPT", "PYQ", "LINK"].includes(normalizedType)) {
-      return res.status(400).json({
-        success: false,
-        message: "Type must be one of NOTES, PPT, PYQ, or LINK"
-      });
-    }
-
-    const parsedSemester = semester ? Number(semester) : 1;
-    if (Number.isNaN(parsedSemester) || parsedSemester < 1 || parsedSemester > 8) {
-      return res.status(400).json({
-        success: false,
-        message: "Semester must be a number between 1 and 8"
-      });
-    }
-
-    const material = new StudyMaterial({
-      title: title.trim(),
-      subject: subject.trim(),
-      type: normalizedType,
-      fileUrl: resolvedFileUrl,
-      branch: (branch || "ALL").trim(),
-      semester: parsedSemester,
-      uploadedBy: req.user.id
+    const resource = await SemesterResource.findOne({
+      course: user.course,
+      branch: user.branch,
+      semester: user.semester,
     });
 
-    await material.save();
-    await material.populate("uploadedBy", "name email");
-
-    res.status(201).json({
-      success: true,
-      message: "Material uploaded successfully",
-      material: material
-    });
+    res.json({ resource: resource || null });
   } catch (err) {
-    console.error("Error creating material:", err);
-    res.status(400).json({
-      success: false,
-      message: err.message || "Error uploading material",
-      error: err.message
-    });
-  }
-};
-
-// UPDATE material
-exports.updateMaterial = async (req, res) => {
-  try {
-    const { title, subject, type, branch, semester, fileUrl } = req.body;
-    const material = await StudyMaterial.findById(req.params.id);
-
-    if (!material) {
-      return res.status(404).json({
-        success: false,
-        message: "Material not found"
-      });
-    }
-
-    if (material.uploadedBy?.toString() !== req.user.id && req.user.role !== "ADMIN") {
-      return res.status(403).json({
-        success: false,
-        message: "Not authorized to update this material"
-      });
-    }
-
-    if (title) material.title = title;
-    if (subject) material.subject = subject;
-    if (type) material.type = type.toUpperCase();
-    if (branch) material.branch = branch;
-    if (semester) material.semester = Number(semester);
-    if (fileUrl) material.fileUrl = fileUrl;
-
-    await material.save();
-    await material.populate("uploadedBy", "name email");
-
-    res.json({
-      success: true,
-      message: "Material updated successfully",
-      material: material
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: "Error updating material"
-    });
-  }
-};
-
-// DELETE material
-exports.deleteMaterial = async (req, res) => {
-  try {
-    const material = await StudyMaterial.findById(req.params.id);
-
-    if (!material) {
-      return res.status(404).json({
-        success: false,
-        message: "Material not found"
-      });
-    }
-
-    if (material.uploadedBy?.toString() !== req.user.id && req.user.role !== "ADMIN") {
-      return res.status(403).json({
-        success: false,
-        message: "Not authorized to delete this material"
-      });
-    }
-
-    await StudyMaterial.findByIdAndDelete(req.params.id);
-
-    res.json({
-      success: true,
-      message: "Material deleted successfully"
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: "Error deleting material"
-    });
+    res.status(500).json({ message: err.message });
   }
 };

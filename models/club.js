@@ -10,7 +10,7 @@ const clubSchema = new mongoose.Schema(
     },
     domain: {
       type: String,
-      enum: ["TECHNICAL", "CULTURAL", "SPORTS"],
+      enum: ["TECHNICAL", "CULTURAL", "SPORTS", "SOCIAL", "LITERARY"],
       required: true
     },
     description: {
@@ -33,28 +33,22 @@ const clubSchema = new mongoose.Schema(
       linkedin: String,
       facebook: String
     },
+    isRecruiting: { 
+      type: Boolean, default: false 
+    },
     location: {
       type: String
     },
-    clubAdmin: {
+    clubAdmin: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: "User"
-    },
+    }],
     members: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
       }
     ],
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User"
-    },
-    status: {
-      type: String,
-      enum: ["ACTIVE", "INACTIVE"],
-      default: "ACTIVE"
-    }
   },
   { timestamps: true }
 );

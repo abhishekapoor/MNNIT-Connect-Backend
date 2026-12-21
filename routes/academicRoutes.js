@@ -2,11 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Timetable = require("../models/timetable");
 const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
-const {
-  getCalendar,
-  addCalendar,
-  deleteCalendar
-} = require("../controllers/academicController");
+const {getCalendar,addCalendar,deleteCalendar} = require("../controllers/academicController");
 
 // Calendar routes
 router.get("/calendar", getCalendar);
