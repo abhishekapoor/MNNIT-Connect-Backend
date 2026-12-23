@@ -22,10 +22,3 @@ exports.isAdmin = (req, res, next) => {
   }
   next();
 };
-
-exports.isClubAdmin = (req, res, next) => {
-  if (!["ADMIN", "CLUB_ADMIN"].includes(req.user.role)) {
-    return res.status(403).json({ message: "Club Admin access required" });
-  }
-  next();
-};

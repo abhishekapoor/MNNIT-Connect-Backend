@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { verifyToken, isAdmin, isClubAdmin } = require("../middleware/authMiddleware");
+const { verifyToken, isAdmin} = require("../middleware/authMiddleware");
 const {
   getClubs,
   getClubById,
@@ -10,7 +10,6 @@ const {
   joinClub,
   leaveClub,
   getClubMembers,
-  getClubAdminDashboard
 } = require("../controllers/clubController");
 
 // Get all clubs
@@ -22,14 +21,14 @@ router.get("/:id", getClubById);
 // Get club members
 router.get("/:id/members", getClubMembers);
 
-// Get club admin dashboard
-router.get("/:id/admin/dashboard", verifyToken, getClubAdminDashboard);
+// // Get club admin dashboard
+// router.get("/:id/admin/dashboard", verifyToken, getClubAdminDashboard);
 
 // Create club (Admin only)
 router.post("/", verifyToken, isAdmin, createClub);
 
 // Update club (Admin or owning Club Admin)
-router.put("/:id", verifyToken, isClubAdmin, updateClub);
+router.put("/:id", verifyToken, isAdmin, updateClub);
 
 // Delete club (Admin only)
 router.delete("/:id", verifyToken, isAdmin, deleteClub);

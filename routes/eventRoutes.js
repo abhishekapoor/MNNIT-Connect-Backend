@@ -14,8 +14,7 @@ const {
 
 const {
   verifyToken,
-  isAdmin,
-  isClubAdmin
+  isAdmin
 } = require("../middleware/authMiddleware");
 
 // Public routes
@@ -24,9 +23,9 @@ router.get("/upcoming", getUpcomingEvents);
 router.get("/:id", getEventById);
 
 // Protected routes
-router.post("/", verifyToken, isClubAdmin, addEvent);
-router.put("/:id", verifyToken, isClubAdmin, updateEvent);
-router.delete("/:id", verifyToken, isClubAdmin, deleteEvent);
+router.post("/", verifyToken, isAdmin, addEvent);
+router.put("/:id", verifyToken, isAdmin, updateEvent);
+router.delete("/:id", verifyToken, isAdmin, deleteEvent);
 
 // Event registration (Student)
 router.post("/:id/register", verifyToken, registerEvent);

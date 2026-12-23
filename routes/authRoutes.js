@@ -109,12 +109,6 @@ router.post("/login", async (req, res) => {
       { expiresIn: "7d" }
     );
 
-    let clubId = null;
-    if (user.role === "CLUB_ADMIN") {
-      const managedClub = await Club.findOne({ clubAdmin: user._id }).select("_id");
-      clubId = managedClub?._id || null;
-    }
-
     res.json({
       message: "Login successful",
       token,
@@ -128,8 +122,7 @@ router.post("/login", async (req, res) => {
         branch: user.branch,
         phoneNumber: user.phoneNumber,
         bio: user.bio,
-        profileImage: user.profileImage,
-        clubId
+        profileImage: user.profileImage
       }
     });
   } catch (error) {
