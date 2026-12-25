@@ -1,14 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middleware/authMiddleware");
-const {
-  getItems,
-  getItemById,
-  createItem,
-  updateItem,
-  deleteItem,
-  markClaimed
-} = require("../controllers/lostfoundController");
+const { getItems, getItemById, createItem, updateItem, deleteItem, markClaimed } = require("../controllers/lostfoundController");
 
 // Get all lost & found items
 router.get("/", getItems);

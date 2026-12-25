@@ -1,21 +1,7 @@
 const express = require("express");
 const router = express.Router();
-
-const {
-  getEvents,
-  getEventById,
-  addEvent,
-  updateEvent,
-  deleteEvent,
-  registerEvent,
-  unregisterEvent,
-  getUpcomingEvents
-} = require("../controllers/eventController");
-
-const {
-  verifyToken,
-  isAdmin
-} = require("../middleware/authMiddleware");
+const { getEvents, getEventById, addEvent, updateEvent, deleteEvent, registerEvent, unregisterEvent, getUpcomingEvents } = require("../controllers/eventController");
+const { verifyToken,isAdmin } = require("../middleware/authMiddleware");
 
 // Public routes
 router.get("/", getEvents);

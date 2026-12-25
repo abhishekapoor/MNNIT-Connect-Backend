@@ -45,6 +45,7 @@ app.use("/api/material", require("./routes/materialRoutes"));
 app.use("/api/lostfound", require("./routes/lostfoundRoutes"));
 app.use("/api/club", require("./routes/clubRoutes"));
 app.use("/api/timetable", require("./routes/timetableRoutes"));
+app.use("/api/admin" , require("./routes/adminRoutes"));
 
 // Server start
 const PORT = process.env.PORT || 5000;

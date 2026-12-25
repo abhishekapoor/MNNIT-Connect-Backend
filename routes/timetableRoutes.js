@@ -1,12 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
-const {
-  getTimetable,
-  addTimetable,
-  updateTimetable,
-  deleteTimetable
-} = require("../controllers/timetableController");
+const { getTimetable, addTimetable, updateTimetable, deleteTimetable } = require("../controllers/timetableController");
 
 // Get timetable entries (supports query params: branch, year, section, day)
 router.get("/", verifyToken, getTimetable);
